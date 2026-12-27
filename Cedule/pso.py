@@ -1,43 +1,31 @@
 import numpy as np
 
 # Données du problème
-capacites = [30, 20, 25, 40, 15, 10, 20]   # puissance de chaque centrale (MW)
-demandes = [85, 90, 70, 75]                # demande de chaque intervalle (MW)
+#                       M1  M2  M3
+matrice_couts = np.array([[5, 3, 4],    # D1
+                          [6, 7, 2]])   # D2
 
-# choix[u] : périodes de maintenance autorisées pour la centrale u
-choix = [
-    ["1100", "0110", "0011"],
-    ["1100", "0110", "0011"],
-    ["1000", "0100", "0010", "0001"],
-    ["1000", "0100", "0010", "0001"],
-    ["1000", "0100", "0010", "0001"],
-    ["1000", "0100", "0010", "0001"],
-    ["1000", "0100", "0010", "0001"]
-]
-
-def calculer_reserves(solut):
-    # Réserve (intervalle) = capacité totale - puissance en maintenance - demande
-    reserves = []
-    for t in range(len(demandes)):
-        perdue = sum(capacites[u] for u in range(len(solut)) if solut[u][t] == "1")
-        reserves.append(sum(capacites) - perdue - demandes[t])
-    return reserves
+offres = [8, 9]          # containers disponibles dans D1, D2
+demandes = [4, 5, 8]     # containers commandes par M1, M2, M3
 
 def decoder(x):
-    # Une position est un vecteur de 7 nombres entre 0 et 1 (un par centrale) :
-    # l'intervalle [0, 1] est découpé en parts égales, une par période autorisée de la centrale.
-    # La solution respecte donc toujours la durée de maintenance de chaque centrale.
-    solut = []
-    for u in range(len(choix)):
-        k = min(int(x[u] * len(choix[u])), len(choix[u]) - 1)
-        solut.append(choix[u][k])
-    return solut
+    # Une position est un vecteur de 6 nombres entre 0 et 1 (un par case dépôt-magasin) :
+    # on classe les cases selon leur nombre, ce qui donne l'ordre de remplissage.
+    # Chaque case reçoit le maximum possible : la solution respecte toujours les offres et les demandes.
+    reste_offre = offres[:]
+    reste_demande = demandes[:]
+    solution = np.zeros((len(offres), len(demandes)), dtype=int)
+    for case in np.argsort(x):
+        i, j = divmod(case, len(demandes))
+        quantite = min(reste_offre[i], reste_demande[j])
+        solution[i][j] = quantite
+        reste_offre[i] -= quantite
+        reste_demande[j] -= quantite
+    return solution
 
 def objective_function(x):
-    # Calcul de la valeur de la fonction objectif pour le vecteur x donné
-    # PSO minimise : on minimise l'opposé de la plus petite réserve (maximiser la réserve = minimiser -réserve)
-    # Une cédule invalide (réserve négative) a une valeur positive : toujours pire qu'une cédule valide
-    return -min(calculer_reserves(decoder(x)))
+    # Calcul de la valeur de la fonction objectif pour le vecteur x donné : le coût total du transport
+    return np.sum(decoder(x) * matrice_couts)
 
 def pso(num_particles, num_iterations, inertia_weight_min, inertia_weight_max, cognitive_coeff, social_coeff,
         position_min, position_max, velocity_min, velocity_max, n):
@@ -88,11 +76,8 @@ def pso(num_particles, num_iterations, inertia_weight_min, inertia_weight_max, c
 
     return best_solution, best_value
 
-# Fixer le hasard pour obtenir des résultats reproductibles
-np.random.seed(42)
-
 # Définir les paramètres pour l'algorithme PSO
-num_particles = 300
+num_particles = 50
 num_iterations = 100
 inertia_weight_min = 0.4
 inertia_weight_max = 0.9
@@ -100,14 +85,12 @@ cognitive_coeff = np.random.uniform(0, 3)
 social_coeff = np.random.uniform(0, 3)
 position_min, position_max = 0, 1
 velocity_min, velocity_max = -1.0, 1.0
-n = 7
+n = 6
 
 # Exécuter l'algorithme PSO avec les paramètres spécifiés
 best_solution, best_value = pso(num_particles, num_iterations, inertia_weight_min, inertia_weight_max, cognitive_coeff,
                                 social_coeff, position_min, position_max, velocity_min, velocity_max, n)
 
 # Afficher les résultats
-solut = decoder(best_solution)
-print("Meilleure solution trouvée :", solut)
-print("Reserves par intervalle :", calculer_reserves(solut))
-print("Performance (plus petite reserve) :", -best_value)
+print("Meilleure solution trouvée :", decoder(best_solution).tolist())
+print("Meilleure valeur trouvée :", best_value)
