@@ -2,10 +2,10 @@ import random
 import numpy as np
 
 # valeurs[i] et poids[i] : valeur et poids de l'objet i
-valeurs = np.array([14, 9, 20, 6, 11, 16, 8, 13, 5])
-poids = np.array([4, 3, 7, 2, 5, 6, 3, 5, 1])
+valeurs = np.array([10, 5, 15, 7, 6, 18, 3, 12, 9, 8])
+poids = np.array([2, 3, 5, 7, 1, 4, 1, 6, 3, 2])
 # poids maximal que le sac peut contenir
-capacite = 18
+capacite = 15
 n = len(valeurs)
 
 # Paramètres de l'algorithme ACO
@@ -60,8 +60,6 @@ def colonie_de_fourmis():
             meilleur_sac, meilleure_valeur = sac, valeur_sac(sac)
     return meilleur_sac
 
-# Fixer le hasard pour obtenir des résultats reproductibles
-random.seed(42)
 sac_final = colonie_de_fourmis()
 solution = [1 if i in sac_final else 0 for i in range(n)]
 
