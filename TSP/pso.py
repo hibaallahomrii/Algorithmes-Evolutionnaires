@@ -1,16 +1,17 @@
 import numpy as np
 
-INF = float("inf")   # pas de route entre les deux villes
-
-# Distances entre les 7 villes (matrice symétrique, la ville 1 est à l'indice 0)
+# Distances entre les 10 villes (la ville 1 est à l'indice 0)
 distance_matrix = [
-    [  0,  12,  10, INF, INF, INF,  12],
-    [ 12,   0,   8,  12, INF, INF, INF],
-    [ 10,   8,   0,   3,   9, INF, INF],
-    [INF,  12,   3,   0,  11,   7, INF],
-    [INF, INF,   9,  11,   0,  10,   6],
-    [INF, INF, INF,   7,  10,   0,   9],
-    [ 12, INF, INF, INF,   6,   9,   0]
+    [0, 2, 2, 7, 15, 2, 5, 7, 6, 5],
+    [2, 0, 10, 4, 7, 3, 7, 15, 8, 2],
+    [2, 10, 0, 1, 4, 3, 3, 4, 2, 3],
+    [7, 4, 1, 0, 2, 15, 7, 7, 5, 4],
+    [7, 10, 4, 2, 0, 7, 3, 2, 2, 7],
+    [2, 3, 3, 7, 7, 0, 1, 7, 2, 10],
+    [5, 7, 3, 7, 3, 1, 0, 2, 1, 3],
+    [7, 7, 4, 7, 2, 7, 2, 0, 1, 10],
+    [6, 8, 2, 5, 2, 2, 1, 1, 0, 15],
+    [5, 2, 3, 4, 7, 10, 3, 10, 15, 0]
 ]
 
 def decoder(x):
@@ -73,9 +74,6 @@ def pso(num_particles, num_iterations, inertia_weight, cognitive_coeff, social_c
 
     return best_solution, best_value
 
-# Fixer le hasard pour obtenir des résultats reproductibles
-np.random.seed(42)
-
 # Définir les paramètres pour l'algorithme PSO
 num_particles = 50
 num_iterations = 100
@@ -84,7 +82,7 @@ cognitive_coeff = np.random.uniform(0, 3)
 social_coeff = np.random.uniform(0, 3)
 position_min, position_max = 0, 1
 velocity_min, velocity_max = -1.0, 1.0
-n = 7
+n = 10
 
 # Exécuter l'algorithme PSO avec les paramètres spécifiés
 best_solution, best_value = pso(num_particles, num_iterations, inertia_weight, cognitive_coeff,
