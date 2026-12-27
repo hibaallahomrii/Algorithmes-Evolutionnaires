@@ -1,10 +1,10 @@
 import numpy as np
 
 # valeurs[i] et poids[i] : valeur et poids de l'objet i
-valeurs = np.array([14, 9, 20, 6, 11, 16, 8, 13, 5])
-poids = np.array([4, 3, 7, 2, 5, 6, 3, 5, 1])
+valeurs = np.array([10, 5, 15, 7, 6, 18, 3, 12, 9, 8])
+poids = np.array([2, 3, 5, 7, 1, 4, 1, 6, 3, 2])
 # poids maximal que le sac peut contenir
-capacite = 18
+capacite = 15
 
 def decoder(x):
     # Une position est un vecteur de nombres entre 0 et 1 : l'objet i est pris si x[i] > 0.5
@@ -69,9 +69,6 @@ def pso(num_particles, num_iterations, inertia_weight_min, inertia_weight_max, c
 
     return best_solution, best_value
 
-# Fixer le hasard pour obtenir des résultats reproductibles
-np.random.seed(42)
-
 # Définir les paramètres pour l'algorithme PSO
 num_particles = 50
 num_iterations = 100
@@ -81,7 +78,7 @@ cognitive_coeff = np.random.uniform(0, 3)
 social_coeff = np.random.uniform(0, 3)
 position_min, position_max = 0, 1
 velocity_min, velocity_max = -1.0, 1.0
-n = 9
+n = 10
 
 # Exécuter l'algorithme PSO avec les paramètres spécifiés
 best_solution, best_value = pso(num_particles, num_iterations, inertia_weight_min, inertia_weight_max, cognitive_coeff,
